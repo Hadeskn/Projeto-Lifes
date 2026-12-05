@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rotina, Hábitos, Objetivos, Metas & Loja</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="topo">
+      <div>
+        <h1>Painel de Rotina & Hábitos</h1>
+        <p id="regra-70-aviso" class="regra-70"></p>
+      </div>
+
+      <div class="topo-direita">
+        <div class="banco-box" aria-label="Banco de moedas">
+          <span class="label">Banco de moedas</span>
+          <strong id="saldo-pontos">0 moedas</strong>
+        </div>
+
+        <div class="resumo-box" aria-label="Progresso do dia selecionado">
+          <div class="circulo-progresso">
+            <svg viewBox="0 0 84 84" class="svg-progresso">
+              <circle class="circulo-fundo" cx="42" cy="42" r="36" />
+              <circle id="circulo-barra" class="circulo-barra" cx="42" cy="42" r="36" />
+            </svg>
+            <strong id="progresso-hoje">0%</strong>
+          </div>
+          <span class="label">Progresso do dia</span>
+        </div>
+      </div>
+    </header>
+
+    <div id="aviso-feedback" class="aviso-feedback oculto" role="status"></div>
+
+    <!-- ABA 1: HÁBITOS -->
+    <div id="aba-habitos" class="aba-conteudo ativa">
+      <!-- Painel Superior Estilo MetaFlow (Consistência Semanal + Resumo por Período) -->
+      <section class="grid-dashboard-habitos">
+        <!-- Card 1: Nível de Consistência (Semanal) -->
+        <div class="card card-consistencia">
+          <div class="titulo-icone">
+            <span class="icone-pulso" aria-hidden="true">〰</span>
+            <h2>Nível de Consistência</h2>
+          </div>
+          <p class="subtitulo-card">Soma da semana atual (7 dias)</p>
+
+          <div class="circulo-semanal-wrap">
+            <div class="circulo-semanal">
+              <svg viewBox="0 0 120 120" class="svg-progresso">
+                <circle class="circulo-fundo-grande" cx="60" cy="60" r="50" />
+                <circle id="circulo-semanal-barra" class="circulo-barra-grande" cx="60" cy="60" r="50" />
+              </svg>
+              <div class="centro-circulo-semanal">
+                <strong id="percentual-semanal">0%</strong>
+                <span id="detalhe-semanal-dias">0 dias somados</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Resumo & Melhor Dia com Filtros -->
+        <div class="card card-ranking">
+          <div class="cabecalho-ranking">
+            <div class="titulo-icone">
+              <span class="icone-trofeu" aria-hidden="true">🏆</span>
+              <h2>Resumo de Desempenho</h2>
+            </div>
+
+            <div class="filtros-periodo" role="group" aria-label="Filtrar período">
+              <button type="button" class="btn-periodo ativo" data-dias="7">1 sem</button>
+              <button type="button" class="btn-periodo" data-dias="14">2 sem</button>
+              <button type="button" class="btn-periodo" data-dias="30">1 mês</button>
+              <button type="button" class="btn-periodo" data-dias="90">3 meses</button>
+              <button type="button" class="btn-periodo" data-dias="180">6 meses</button>
+              <button type="button" class="btn-periodo" data-dias="365">1 ano</button>
+            </div>
+          </div>
+
+          <div class="grid-metricas-4">
+            <div class="mini-metrica metrica-xp">
+              <span class="metrica-label">⚡ XP</span>
+              <strong id="metrica-xp-valor">0</strong>
+            </div>
+
+            <div class="mini-metrica metrica-conclusao">
+              <span class="metrica-label">◎ Conclusão</span>
+              <strong id="metrica-conclusao-valor">0%</strong>
+            </div>
+
+            <div class="mini-metrica metrica-moeda">
+              <span class="metrica-label">🪙 Moedas</span>
+              <strong id="metrica-moeda-valor">0</strong>
+            </div>
+
+            <div class="mini-metrica metrica-perfeitos">
+              <span class="metrica-label">📅 Dias Perfeitos</span>
+              <strong id="metrica-perfeitos-valor">0</strong>
+            </div>
+          </div>
+
+          <div class="box-melhor-dia">
+            <span class="estrela-melhor" aria-hidden="true">☆</span>
+            <div>
+              <strong id="melhor-dia-titulo">Melhor dia</strong>
+              <p id="melhor-dia-texto">Nenhum dia finalizado neste período ainda.</p>
+            </div>
+          </div>
+
+          <div class="grafico-wrap">
+            <svg id="grafico-evolucao" viewBox="0 0 420 140" class="svg-grafico" preserveAspectRatio="none"></svg>
+            <div id="grafico-labels" class="grafico-labels"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Rotina do dia dentro da tela inicial de Hábitos -->
+      <section class="card">
+        <div class="cabecalho-secao">
+          <div>
+            <h2>Rotina do dia</h2>
+            <span class="texto-suave">Soma junto com os hábitos (Hábito peso 1 • Rotina peso 2)</span>
+          </div>
+          <div class="acoes-habito">
+            <button type="button" id="btn-abrir-modal-rotina-hoje" class="btn btn-secundario">
+              + Nova na rotina
+            </button>
+            <button type="button" id="btn-ir-aba-rotina" class="btn btn-primario">
+              Rotina
+            </button>
+          </div>
+        </div>
+        <ul id="lista-rotina-habitos" class="lista-habitos"></ul>
+      </section>
+
+      <section class="card">
+        <h2>Novo hábito</h2>
+        <form id="form-habito" class="form-habito">
+          <input
+            type="text"
+            id="input-nome"
+            placeholder="Ex.: Beber água (3L), Cardio 1h, Inglês, Mira..."
+            required
+          />
+          <select id="select-tipo" aria-label="Tipo do hábito">
+            <option value="Saúde">Saúde</option>
+            <option value="Estudos">Estudos</option>
+            <option value="Design / Vídeo">Design / Vídeo</option>
+            <option value="Mira / Jogos">Mira / Jogos</option>
+            <option value="Geral">Geral</option>
+          </select>
+          <select id="select-pontos" aria-label="Moedas e XP do hábito">
+            <option value="1">1 moeda / 10 XP</option>
+            <option value="2">2 moedas / 20 XP</option>
+            <option value="3">3 moedas / 30 XP</option>
+          </select>
+          <button type="submit" class="btn btn-primario">Adicionar</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="cabecalho-secao">
+          <h2>Lista de hábitos</h2>
+        </div>
+        <ul id="lista-habitos" class="lista-habitos"></ul>
+
+        <div class="rodape-lista">
+          <div class="grupo-finalizar">
+            <label for="input-data-finalizar" class="label-data">Data deste registro:</label>
+            <input type="date" id="input-data-finalizar" class="input-data" />
+            <button type="button" id="btn-finalizar-dia" class="btn btn-finalizar">
+              Finalizar dia
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="cabecalho-secao">
+          <h2>Histórico resumido dos dias</h2>
+          <span class="texto-suave">Clique em um dia para ver, reconfigurar ou apagar</span>
+        </div>
+        <ul id="historico-dias" class="lista-historico"></ul>
+      </section>
+    </div>
+
+    <!-- ABA 2: ROTINA (CALENDÁRIO ESTILO NOTION) -->
+    <div id="aba-rotina" class="aba-conteudo">
+      <section class="card">
+        <div class="cabecalho-calendario">
+          <div>
+            <h2>Calendário de Rotina</h2>
+            <p class="texto-suave">
+              Clique em qualquer dia para abrir, criar ou concluir atividades (peso 2 na porcentagem do dia).
+            </p>
+          </div>
+          <div class="controles-mes">
+            <button type="button" id="btn-mes-anterior" class="btn btn-secundario">◀</button>
+            <strong id="titulo-mes-ano" class="titulo-mes"></strong>
+            <button type="button" id="btn-mes-proximo" class="btn btn-secundario">▶</button>
+            <button type="button" id="btn-nova-atividade-cal" class="btn btn-primario">+ Atividade</button>
+          </div>
+        </div>
+
+        <div class="dias-semana-grid" aria-hidden="true">
+          <span>Dom</span>
+          <span>Seg</span>
+          <span>Ter</span>
+          <span>Qua</span>
+          <span>Qui</span>
+          <span>Sex</span>
+          <span>Sáb</span>
+        </div>
+
+        <div id="grade-calendario" class="grade-calendario"></div>
+      </section>
+    </div>
+
+    <!-- ABA 3: OBJETIVOS (CICLO DE 12 SEMANAS) -->
+    <div id="aba-objetivos" class="aba-conteudo">
+      <section class="card">
+        <h2>Novo objetivo — Ciclo de 12 Semanas</h2>
+        <p class="texto-suave" style="margin-bottom: 12px;">
+          Defina objetivos que você vai evoluindo ao longo do ciclo (ex.: pegar +20 kg no supino, montar portfólio de design e vídeo).
+        </p>
+        <form id="form-objetivo" class="form-habito">
+          <input
+            type="text"
+            id="input-objetivo-titulo"
+            placeholder="Ex.: Pegar +20 kg no supino, Montar portfólio de design..."
+            required
+          />
+          <select id="input-objetivo-area" aria-label="Área do objetivo">
+            <option value="Saúde / Treino">Saúde / Treino</option>
+            <option value="Design / Vídeo">Design / Vídeo</option>
+            <option value="Estudos">Estudos</option>
+            <option value="Mira / Jogos">Mira / Jogos</option>
+            <option value="Geral">Geral</option>
+          </select>
+          <input
+            type="text"
+            id="input-objetivo-alvo"
+            placeholder="Alvo (ex.: +20 kg ou 6 peças)"
+          />
+          <button type="submit" class="btn btn-primario">Adicionar objetivo</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="cabecalho-secao">
+          <h2>Objetivos do Ciclo (12 semanas)</h2>
+          <span class="texto-suave">Ajuste o progresso em % conforme avança</span>
+        </div>
+        <ul id="lista-objetivos" class="lista-habitos"></ul>
+      </section>
+    </div>
+
+    <!-- ABA 4: METAS (COM DATA / ANO) -->
+    <div id="aba-metas" class="aba-conteudo">
+      <section class="card">
+        <h2>Nova meta (com data alvo)</h2>
+        <p class="texto-suave" style="margin-bottom: 12px;">
+          Registre metas com data específica (ex.: montar o PC gamer até 06/01/2027).
+        </p>
+        <form id="form-meta" class="form-habito">
+          <input
+            type="text"
+            id="input-meta-titulo"
+            placeholder="Ex.: Montar meu PC gamer..."
+            required
+          />
+          <input
+            type="date"
+            id="input-meta-data"
+            class="input-data"
+            aria-label="Data alvo da meta"
+            required
+          />
+          <select id="input-meta-area" aria-label="Área da meta">
+            <option value="Setup / Hardware">Setup / Hardware</option>
+            <option value="Design / Vídeo">Design / Vídeo</option>
+            <option value="Estudos">Estudos</option>
+            <option value="Saúde / Treino">Saúde / Treino</option>
+            <option value="Geral">Geral</option>
+          </select>
+          <button type="submit" class="btn btn-primario">Adicionar meta</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="cabecalho-secao">
+          <h2>Minhas Metas</h2>
+          <span class="texto-suave">Acompanhe prazo, dias restantes e conclusão</span>
+        </div>
+        <ul id="lista-metas" class="lista-habitos"></ul>
+      </section>
+    </div>
+
+    <!-- ABA 5: LOJA -->
+    <div id="aba-loja" class="aba-conteudo">
+      <section class="card loja-topo">
+        <div>
+          <h2>Loja de Recompensas</h2>
+          <p class="texto-suave">
+            Use as moedas acumuladas ao finalizar o dia. Abaixo de 70% no dia, você ganha 50% das moedas feitas.
+          </p>
+        </div>
+        <div class="saldo-destaque">
+          <span>Saldo disponível</span>
+          <strong id="saldo-loja">0 moedas</strong>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Adicionar item na loja</h2>
+        <form id="form-item-loja" class="form-habito">
+          <input
+            type="text"
+            id="input-nome-loja"
+            placeholder="Ex.: 1 partida de Apex, Lanche especial..."
+            required
+          />
+          <input
+            type="number"
+            id="input-custo-loja"
+            min="1"
+            step="1"
+            value="10"
+            aria-label="Custo em moedas"
+            required
+          />
+          <button type="submit" class="btn btn-primario">Criar item</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Itens disponíveis</h2>
+        <ul id="lista-loja" class="lista-loja"></ul>
+      </section>
+
+      <section class="card">
+        <h2>Histórico de compras</h2>
+        <ul id="historico-compras" class="lista-compras"></ul>
+      </section>
+    </div>
+  </main>
+
+  <!-- Navegação inferior esquerda -->
+  <nav class="abas-inferiores" aria-label="Navegação principal">
+    <button type="button" class="aba-btn ativa" data-aba="habitos">Hábitos</button>
+    <button type="button" class="aba-btn" data-aba="rotina">Rotina</button>
+    <button type="button" class="aba-btn" data-aba="objetivos">Objetivos</button>
+    <button type="button" class="aba-btn" data-aba="metas">Metas</button>
+    <button type="button" class="aba-btn" data-aba="loja">Loja</button>
+  </nav>
+
+  <!-- Modal para configurar hábito -->
+  <div id="modal-config" class="modal oculto" role="dialog" aria-modal="true" aria-labelledby="titulo-modal">
+    <div class="modal-box">
+      <h2 id="titulo-modal">Configurar hábito</h2>
+      <form id="form-editar-habito" class="form-editar">
+        <div class="campo">
+          <label for="edit-nome">Nome do hábito</label>
+          <input type="text" id="edit-nome" required />
+        </div>
+
+        <div class="campo">
+          <label for="edit-tipo">Tipo</label>
+          <select id="edit-tipo"></select>
+        </div>
+
+        <div class="campo">
+          <label for="edit-pontos">Moedas e XP (1 a 3)</label>
+          <select id="edit-pontos">
+            <option value="1">1 moeda / 10 XP</option>
+            <option value="2">2 moedas / 20 XP</option>
+            <option value="3">3 moedas / 30 XP</option>
+          </select>
+        </div>
+
+        <div class="modal-acoes">
+          <button type="button" id="btn-cancelar-edicao" class="btn btn-secundario">Cancelar</button>
+          <button type="submit" class="btn btn-primario">Salvar alterações</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal do Dia da Rotina -->
+  <div id="modal-dia" class="modal oculto" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-dia">
+    <div class="modal-box modal-box-largo">
+      <div class="cabecalho-modal-dia">
+        <h2 id="titulo-modal-dia">Dia selecionado</h2>
+        <button type="button" id="btn-fechar-modal-dia" class="btn-excluir" title="Fechar">✕</button>
+      </div>
+
+      <form id="form-atividade-dia" class="form-atividade-dia">
+        <div class="grid-form-dia">
+          <div class="campo">
+            <label for="ativ-titulo">Atividade</label>
+            <input type="text" id="ativ-titulo" placeholder="Ex.: Editar vídeo portfólio, Peito e Ombro..." required />
+          </div>
+
+          <div class="campo">
+            <label for="ativ-data">Data</label>
+            <input type="date" id="ativ-data" required />
+          </div>
+
+          <div class="campo">
+            <label for="ativ-moedas">Moedas / Gold (3 a 10)</label>
+            <select id="ativ-moedas">
+              <option value="3">3 moedas</option>
+              <option value="4">4 moedas</option>
+              <option value="5" selected>5 moedas</option>
+              <option value="6">6 moedas</option>
+              <option value="7">7 moedas</option>
+              <option value="8">8 moedas</option>
+              <option value="9">9 moedas</option>
+              <option value="10">10 moedas</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label for="ativ-xp">XP (30 a 300)</label>
+            <select id="ativ-xp">
+              <option value="30">30 XP</option>
+              <option value="60">60 XP</option>
+              <option value="90">90 XP</option>
+              <option value="120">120 XP</option>
+              <option value="150" selected>150 XP</option>
+              <option value="180">180 XP</option>
+              <option value="210">210 XP</option>
+              <option value="240">240 XP</option>
+              <option value="270">270 XP</option>
+              <option value="300">300 XP</option>
+            </select>
+          </div>
+
+          <div class="campo campo-full">
+            <div class="linha-label-config">
+              <label for="ativ-tipo">Tipo / Área</label>
+              <button type="button" id="btn-toggle-nova-area" class="btn-link-config">Configurar</button>
+            </div>
+            <select id="ativ-tipo"></select>
+
+            <div id="box-nova-area" class="box-nova-area oculto">
+              <input
+                type="text"
+                id="input-nova-area"
+                placeholder="Nova área (ex.: Freela, Inglês, Academia...)"
+              />
+              <button type="button" id="btn-salvar-nova-area" class="btn btn-secundario">Salvar</button>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primario">Salvar atividade neste dia</button>
+      </form>
+
+      <h3 class="subtitulo-modal">Atividades deste dia</h3>
+      <ul id="lista-atividades-dia" class="lista-atividades-modal"></ul>
+    </div>
+  </div>
+
+  <!-- Modal para inspecionar, reconfigurar ou apagar um dia do histórico -->
+  <div id="modal-historico-dia" class="modal oculto" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-hist">
+    <div class="modal-box modal-box-largo">
+      <div class="cabecalho-modal-dia">
+        <div>
+          <h2 id="titulo-modal-hist">Detalhes do dia</h2>
+          <p id="subtitulo-modal-hist" class="texto-suave"></p>
+        </div>
+        <div class="acoes-habito">
+          <button type="button" id="btn-apagar-dia-hist" class="btn-excluir" title="Apagar este dia">
+            Apagar dia
+          </button>
+          <button type="button" id="btn-fechar-modal-hist" class="btn-excluir" title="Fechar">✕</button>
+        </div>
+      </div>
+
+      <ul id="lista-itens-historico-dia" class="lista-atividades-modal"></ul>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
